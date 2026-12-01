@@ -56,7 +56,7 @@ Pages.review = {
     const sama = dg.versi, final = doc.status === 'Disetujui';
     el.innerHTML = `<div class="flex flex-wrap items-center gap-2 mb-space-md up"><a href="#/antrean" class="${BTN}${KIND.soft} min-h-[36px] px-3">${ic('arrow_back', 'text-lg')}Antrean</a>${badge(doc.peserta_nama + ' (' + doc.nim + ')', 'slate')}${badge(doc.bab + ' — Versi ' + doc.versi + '.0', 'blue')}${badge(doc.status)}<span class="flex-1"></span><span class="font-caption text-caption text-on-surface-variant flex items-center gap-1">${ic('schedule', 'text-base')}Diunggah ${fWkt(doc.created_at)} WIB</span>${btn('Unduh', { a: 'doc.dl', icon: 'download', kind: 'soft', cls: 'min-h-[36px] px-3', attrs: `data-id="${doc.file_id}"` })}</div>
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-gutter">
-      <section class="lg:col-span-3 min-w-0 bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col min-h-[70vh] up"><div class="px-4 py-2.5 border-b border-outline-variant/40 flex items-center justify-between"><span class="font-label-md text-label-md truncate">${ic('description', 'text-lg align-middle')} ${esc(doc.nama_file)}</span>${btn('Buka di tab baru', { a: 'doc.open', icon: 'open_in_new', kind: 'ghost', cls: 'min-h-[32px] px-2', attrs: `data-id="${doc.file_id}"` })}</div><div id="cor-bar" class="flex flex-wrap gap-2 items-center px-4 py-2 border-b border-outline-variant/40 empty:hidden"></div><div id="pv" class="flex-1 min-w-0 overflow-auto flex items-start justify-center bg-surface-container-low min-h-[60vh]"><div class="flex flex-col items-center gap-2 text-on-surface-variant">${ic('progress_activity', 'text-4xl spin')}<span>Memuat pratinjau…</span></div></div></section>
+      <section class="lg:col-span-3 min-w-0 bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col min-h-[70vh] up"><div class="px-4 py-2.5 border-b border-outline-variant/40 flex items-center justify-between"><span class="font-label-md text-label-md truncate">${ic('description', 'text-lg align-middle')} ${esc(doc.nama_file)}</span>${btn('Buka di tab baru', { a: 'doc.open', icon: 'open_in_new', kind: 'ghost', cls: 'min-h-[32px] px-2', attrs: `data-id="${doc.file_id}"` })}</div><div id="pv" class="flex-1 min-w-0 overflow-auto flex items-start justify-center bg-surface-container-low min-h-[60vh]"><div class="flex flex-col items-center gap-2 text-on-surface-variant">${ic('progress_activity', 'text-4xl spin')}<span>Memuat pratinjau…</span></div></div></section>
       <section class="lg:col-span-2 flex flex-col gap-gutter min-w-0">
         ${card(`<div class="flex items-center gap-3">${avatar(doc.peserta_nama, 'w-12 h-12')}<div class="min-w-0"><div class="font-title-md text-title-md truncate">${esc(doc.peserta_nama)}</div><div class="font-caption text-caption text-on-surface-variant">NIS ${esc(doc.nim)} • ${esc(doc.prodi)}</div></div></div>${doc.catatan_mhs ? `<div class="mt-3 bg-surface-container-low rounded-lg p-3 font-body-md text-body-md"><div class="font-label-md text-label-md mb-1">Catatan Pengajuan Siswa:</div>“${esc(doc.catatan_mhs)}”</div>` : ''}<div class="mt-3 flex flex-wrap gap-1.5">${sama.map(v => `<a href="#/review/${v.id}" class="px-2.5 py-1 rounded-full font-caption text-caption ${v.id === doc.id ? 'bg-primary-container text-on-primary' : 'bg-surface-container hover:bg-surface-variant'}">v${v.versi} • ${v.status}</a>`).join('')}</div>`, 'up')}
         ${card(`<div class="flex items-center justify-between mb-3"><h2 class="font-headline-sm text-headline-sm text-primary">Catatan Revisi <span class="font-body-md text-on-surface-variant">(${revs.filter(r => r.resolved).length}/${revs.length} selesai)</span></h2></div>${revs.length ? `<div class="flex flex-col gap-2 mb-3 max-h-[32vh] overflow-y-auto">${revs.map(r => `<div class="bg-surface-container-low rounded-lg p-3"><div class="flex justify-between gap-2 font-caption text-caption text-on-surface-variant"><span>${r.halaman ? 'Halaman ' + esc(r.halaman) : 'Umum'} • ${fWkt(r.created_at)}</span>${r.resolved ? badge('Selesai direvisi', 'green') : badge('Aktif', 'amber')}</div><p class="font-body-lg text-body-lg mt-1">${esc(r.catatan)}</p></div>`).join('')}</div>` : '<p class="font-body-md text-body-md text-on-surface-variant mb-3">Belum ada catatan pada versi ini.</p>'}
@@ -149,114 +149,14 @@ H['dok.del'] = async el => {
   await UI.busy(el, async () => { await API.write('dokumen.delete', { id: el.dataset.id }); UI.toast('Versi laporan dihapus.', 'success'); App.refresh(); });
 };
 
-/* ===== Pratinjau laporan + coretan (anotasi) ===== */
-const COR = { strokes: [], color: '#c0392b', editable: false, blocks: [], doc: null, bytes: {}, dirty: false };
-const PDFJS_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-const PALET = [['#c0392b', 'Merah'], ['#1e3a5f', 'Navy'], ['#15803d', 'Hijau'], ['#111827', 'Hitam']];
-function loadScript(src) {
-  return new Promise((res, rej) => {
-    if (document.querySelector(`script[data-src="${src}"]`)) return res();
-    const sc = document.createElement('script'); sc.src = src; sc.dataset.src = src; sc.onload = res; sc.onerror = () => rej(new Error('gagal memuat ' + src)); document.head.appendChild(sc);
-  });
-}
-async function ensurePdf() {
-  if (window.pdfjsLib) return true;
-  try { await loadScript(PDFJS_SRC); window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; return !!window.pdfjsLib; } catch (_) { return false; }
-}
-const b64ToU8 = b64 => { const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; };
-function kanvas(w, h, cls) { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); c.className = cls; return c; }
-function overlayFor(wrap, idx, w, h) {
-  const ov = kanvas(w, h, 'absolute inset-0 w-full h-full'); ov.dataset.idx = idx; wrap.appendChild(ov);
-  COR.blocks.push(ov); attachPen(ov);
-  return ov;
-}
-function attachPen(ov) {
-  if (!COR.editable) { ov.style.pointerEvents = 'none'; return; }
-  ov.style.touchAction = 'none'; ov.style.cursor = 'crosshair';
-  let cur = null, last = null;
-  const pt = e => { const r = ov.getBoundingClientRect(); return [+Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)).toFixed(3), +Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)).toFixed(3)]; };
-  ov.onpointerdown = e => { ov.setPointerCapture(e.pointerId); cur = { p: +ov.dataset.idx, c: COR.color, w: 3, pts: [pt(e)] }; last = cur.pts[0]; COR.strokes.push(cur); drawAll(); };
-  ov.onpointermove = e => {
-    if (!cur) return; const p = pt(e);
-    if (Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) < .005) return;   // jarang tapi cukup halus
-    cur.pts.push(p); last = p; drawAll();
-  };
-  const selesai = () => { if (cur) { COR.dirty = true; updateSimpan(); } cur = null; };
-  ov.onpointerup = selesai; ov.onpointercancel = selesai;
-}
-function drawAll() {
-  COR.blocks.forEach((ov, i) => {
-    const c = ov.getContext('2d'); c.clearRect(0, 0, ov.width, ov.height);
-    COR.strokes.filter(s => s.p === i).forEach(s => {
-      c.strokeStyle = s.c; c.fillStyle = s.c; c.lineWidth = s.w; c.lineCap = 'round'; c.lineJoin = 'round';
-      if (s.pts.length === 1) { c.beginPath(); c.arc(s.pts[0][0] * ov.width, s.pts[0][1] * ov.height, s.w, 0, Math.PI * 2); c.fill(); return; }
-      c.beginPath(); s.pts.forEach((q, k) => { const X = q[0] * ov.width, Y = q[1] * ov.height; k ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.stroke();
-    });
-  });
-}
-function updateSimpan() { const b = $('#cor-save'); if (b) { b.disabled = !COR.dirty; b.lastChild.textContent = COR.dirty ? ' Simpan Coretan' : ' Tersimpan'; } }
-function renderCorBar(oleh, tgl) {
-  const bar = $('#cor-bar'); if (!bar) return;
-  if (!COR.editable) {
-    bar.innerHTML = COR.strokes.length
-      ? `<span class="flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">${ic('draw', 'text-xl text-primary-container')}Coretan dari ${esc(oleh || 'pembimbing')}${tgl ? ' • ' + fWkt(tgl) : ''}</span>`
-      : `<span class="font-body-md text-body-md text-on-surface-variant">Belum ada coretan pada versi ini.</span>`;
-    return;
-  }
-  bar.innerHTML = `<span class="flex items-center gap-1 font-label-md text-label-md mr-1">${ic('draw', 'text-xl')}Coret:</span>
-    ${PALET.map(([c, n]) => `<button type="button" data-a="cor.color" data-c="${c}" title="${n}" class="w-7 h-7 rounded-full border-2 ${COR.color === c ? 'border-on-surface scale-110' : 'border-white'} shadow transition" style="background:${c}"></button>`).join('')}
-    <span class="mx-2 w-px h-6 bg-outline-variant/60"></span>
-    ${btn('Batalkan goresan', { a: 'cor.undo', kind: 'soft', icon: 'undo', cls: 'min-h-[34px] px-3' })}
-    ${btn('Hapus semua', { a: 'cor.clear', kind: 'danger2', icon: 'delete_sweep', cls: 'min-h-[34px] px-3' })}
-    <button id="cor-save" type="button" data-a="cor.save" class="${BTN}${KIND.primary} min-h-[34px] px-3" disabled>${ic('save', 'text-lg')}<span> Tersimpan</span></button>
-    <span class="font-caption text-caption text-on-surface-variant ml-auto hidden lg:inline">Mahasiswa diberi tahu setiap kali Anda menyimpan.</span>`;
-  updateSimpan();
-}
+/* ===== Pratinjau laporan (Google Docs untuk DOCX, Google Drive untuk PDF) ===== */
 async function pvOpen(doc) {
   const pv = $('#pv'); if (!pv) return;
-  COR.doc = doc; COR.editable = S.user.role === 'dosen'; COR.blocks = []; COR.dirty = false;
-  pv.innerHTML = `<div class="flex flex-col items-center gap-2 text-on-surface-variant py-16">${ic('progress_activity', 'text-4xl spin')}<span>Memuat pratinjau…</span></div>`;
+  pv.innerHTML = `<div class="flex flex-col items-center gap-2 text-on-surface-variant py-16">${ic('progress_activity', 'text-4xl spin')}<span>Menyiapkan pratinjau…</span></div>`;
   try {
-    if (!COR.bytes[doc.file_id]) { const d = await API.call('file.get', { id: doc.file_id }); COR.bytes[doc.file_id] = { nama: d.nama, u8: b64ToU8(d.b64) }; }
-    const f = COR.bytes[doc.file_id], isPdf = /\.pdf$/i.test(f.nama);
-    const cor = await API.call('coretan.list', { dokumen_id: doc.id }).catch(() => ({ data: '' }));
-    COR.strokes = cor.data ? (JSON.parse(cor.data).s || []) : [];
-    COR.color = COR.color || PALET[0][0];
-    renderCorBar(cor.oleh, cor.tanggal);
-    pv.innerHTML = `<div id="pvin" class="w-full max-w-[820px] min-w-0 mx-auto py-6 flex flex-col gap-6 items-center"></div>`;
-    const host = $('#pvin'), lebar = Math.max(260, Math.min(780, host.clientWidth - 16));
-    if (isPdf) {
-      if (!await ensurePdf()) {
-        const url = URL.createObjectURL(new Blob([f.u8], { type: 'application/pdf' }));
-        pv.innerHTML = `<div class="p-6 text-center text-on-surface-variant flex flex-col items-center gap-3">${ic('picture_as_pdf', 'text-6xl')}<p>Pustaka pratinjau PDF belum termuat, jadi coretan tidak tersedia. Buka berkas di tab baru.</p><a href="${url}" target="_blank" class="${BTN}${KIND.primary}">Buka PDF</a></div>`;
-        return;
-      }
-      const pdf = await pdfjsLib.getDocument({ data: f.u8 }).promise;
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i), v1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: lebar / v1.width });
-        const wrap = document.createElement('div'); wrap.className = 'relative shadow-md bg-white rounded-sm';
-        wrap.style.width = vp.width + 'px'; wrap.style.height = vp.height + 'px';
-        const cv = kanvas(vp.width, vp.height, 'block'); wrap.appendChild(cv); host.appendChild(wrap);
-        await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
-        overlayFor(wrap, i - 1, vp.width, vp.height);
-      }
-    } else {
-      if (!window.mammoth) { pv.innerHTML = `<div class="p-6 text-center text-error">Pustaka pratinjau DOCX belum termuat. Periksa koneksi internet, atau unduh berkasnya.</div>`; return; }
-      const res = await window.mammoth.convertToHtml({ arrayBuffer: f.u8.buffer });
-      const wrap = document.createElement('div'); wrap.className = 'docx-prev relative w-full';
-      wrap.innerHTML = res.value; host.appendChild(wrap);
-      overlayFor(wrap, 0, wrap.offsetWidth, wrap.offsetHeight);
-    }
-    drawAll();
-  } catch (e) { if ($('#pv')) $('#pv').innerHTML = `<p class="text-error p-6">${esc(e.message)}</p>`; }
+    const p = await API.write('dokumen.preview', { id: doc.id });
+    if (!$('#pv')) return;
+    const url = p.tipe === 'pdf' ? `https://drive.google.com/file/d/${p.id}/preview` : `https://docs.google.com/document/d/${p.id}/preview`;
+    $('#pv').innerHTML = `<iframe src="${url}" title="Pratinjau laporan" class="w-full h-[75vh] min-h-[480px] bg-white border-0"></iframe>`;
+  } catch (e) { if ($('#pv')) $('#pv').innerHTML = `<div class="p-6 text-error">${esc(e.message)}</div>`; }
 }
-H['cor.color'] = el => { COR.color = el.dataset.c; $$('[data-a="cor.color"]').forEach(b => { const on = b.dataset.c === COR.color; b.classList.toggle('border-on-surface', on); b.classList.toggle('border-white', !on); b.classList.toggle('scale-110', on); }); };
-H['cor.undo'] = () => { if (!COR.strokes.length) return; COR.strokes.pop(); COR.dirty = true; drawAll(); updateSimpan(); };
-H['cor.clear'] = async () => { if (!COR.strokes.length) return; if (!await UI.confirm('Hapus semua coretan pada versi ini? Perubahan baru terlihat setelah disimpan.', { ok: 'Hapus semua', danger: true, title: 'Hapus coretan' })) return; COR.strokes = []; COR.dirty = true; drawAll(); updateSimpan(); };
-H['cor.save'] = el => UI.busy(el, async () => {
-  const data = JSON.stringify({ v: 1, s: COR.strokes });
-  await API.write('coretan.save', { dokumen_id: COR.doc.id, data });
-  COR.dirty = false; updateSimpan(); UI.toast('Coretan disimpan. Mahasiswa diberi tahu.', 'success');
-}, 'Menyimpan…');
-let _corResize; window.addEventListener('resize', () => { clearTimeout(_corResize); _corResize = setTimeout(() => { if (App.route && App.route.name === 'review' && COR.doc && COR.bytes[COR.doc.file_id]) pvOpen(COR.doc); }, 350); });

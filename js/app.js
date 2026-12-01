@@ -79,7 +79,7 @@ const App = {
         <div class="h-16 px-space-md flex items-center gap-space-sm bg-primary shrink-0">${logoHtml('h-9 w-9 rounded-lg bg-white p-0.5')}<div class="flex flex-col"><span class="font-title-md text-title-md text-on-primary leading-tight">SIM-PKL</span><span data-brand-name class="font-caption-sm text-caption-sm text-primary-fixed-dim tracking-wider uppercase truncate max-w-[130px]">${esc(S.cfg.nama_institusi || 'SMK')}</span></div></div>
         <nav class="flex flex-col py-space-sm space-y-space-xs"><div class="px-space-md pt-space-xs pb-space-xs font-caption-sm text-caption-sm uppercase text-primary-fixed-dim/70 tracking-wider">${N.grup}</div>${N.items.map(link).join('')}</nav>
       </div>
-      <div class="border-t border-white/10"><button data-a="app.logout" class="w-full flex items-center gap-space-sm px-space-md py-3 text-primary-fixed-dim hover:text-on-primary hover:bg-error/30 transition-colors font-body-md text-body-md">${ic('logout', 'text-xl')}<span>Keluar</span></button><div class="px-space-md pb-3 flex items-center gap-2 font-caption-sm text-caption-sm text-primary-fixed-dim/70">${ic('school', 'text-base')}SIM-PKL v1.2</div></div>
+      <div class="border-t border-white/10"><div class="px-space-md pb-3 flex items-center gap-2 font-caption-sm text-caption-sm text-primary-fixed-dim/70">${ic('school', 'text-base')}SIM-PKL v1.2</div></div>
     </aside>
     <div id="ov" data-a="app.menu" class="hidden fixed inset-0 bg-black/40 z-40 lg:hidden"></div>
     <div class="lg:pl-[220px] min-h-screen flex flex-col">
@@ -129,6 +129,7 @@ const App = {
   },
   async masuk(d) {
     S.token = d.token; S.user = d.user; localStorage.setItem('pkl_t', d.token); localStorage.setItem('pkl_u', JSON.stringify(d.user));
+    $('#updbar') && $('#updbar').remove();
     history.replaceState(null, '', '#/dashboard'); App.boot();
   },
   google(cid) {
@@ -165,10 +166,13 @@ const App = {
     (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => NAV[S.user.role].items.slice(1).forEach(([n], i) => setTimeout(() => App.prefetch(n), i * 400)));
     App.lastAct = Date.now(); App.tick();
   },
+  updBanner() {
+    if (!_updWaiting || $('#updbar')) return;
+    document.body.insertAdjacentHTML('beforeend', `<div id="updbar" class="fixed top-0 inset-x-0 z-[150] bg-primary text-on-primary px-4 pt-safe pb-3 flex items-center gap-3 shadow-lg up"><span class="flex items-center gap-2 pt-3 flex-1 min-w-0 font-body-md text-body-md">${ic('system_update', 'text-2xl shrink-0')}<span class="truncate">Pembaruan SIM-PKL tersedia.</span></span><button data-a="pwa.perbarui" class="mt-3 px-3 py-1.5 rounded-md bg-secondary-container text-on-secondary-container font-label-md text-label-md shrink-0">Perbarui</button></div>`);
+  },
   login() {
-    $('#app').innerHTML = `<main class="min-h-screen relative overflow-hidden flex items-center justify-center px-4 py-10" style="background:linear-gradient(160deg,var(--c-primary-container) 0%,var(--c-primary) 100%)">
-      <span class="absolute -top-28 -left-28 w-96 h-96 rounded-full bg-white/10"></span>
-      <span class="absolute -bottom-36 -right-24 w-[28rem] h-[28rem] rounded-full bg-white/10"></span>
+    $('#app').innerHTML = `<main class="min-h-[100dvh] relative flex items-center justify-center px-4 py-10 pt-safe pb-safe" style="background:linear-gradient(160deg,var(--c-primary-container) 0%,var(--c-primary) 100%)">
+      <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true"><span class="absolute -top-28 -left-28 w-96 h-96 rounded-full bg-white/10"></span><span class="absolute -bottom-36 -right-24 w-[28rem] h-[28rem] rounded-full bg-white/10"></span></div>
       <div class="relative w-full max-w-[400px] up">
         <div class="bg-white rounded-3xl shadow-2xl p-8 flex flex-col gap-6">
           <div class="flex flex-col items-center text-center gap-3">
@@ -187,6 +191,7 @@ const App = {
         <p class="text-center font-caption-sm text-caption-sm text-white/70 mt-6">SIM-PKL v1.6</p>
       </div></main>`;
     API.raw('auth.config', {}).then(c => { applyBrand(c); if (c && c.googleClientId && $('#gwrap')) App.google(c.googleClientId); }).catch(() => { });
+    App.updBanner();
   }
 };
 H['pw.toggle'] = el => { const i = $('#pw'), s = el.firstElementChild; i.type = i.type === 'password' ? 'text' : 'password'; s.textContent = i.type === 'password' ? 'visibility' : 'visibility_off'; };
@@ -214,7 +219,7 @@ H['akun.open'] = () => {
       ${field('Ulangi kata sandi baru', inp('ulang', { type: 'password', req: true, extra: 'autocomplete="new-password"' }), { req: true })}
       <div id="akun-err" class="hidden text-error font-body-md text-body-md"></div>
       ${btn('Simpan Kata Sandi', { type: 'submit', icon: 'save' })}<p class="font-caption text-caption text-on-surface-variant flex gap-1">${ic('info', 'text-base')}Setelah diganti, perangkat lain yang sedang masuk akan keluar otomatis.</p></form>
-    <button data-a="app.logout" class="${BTN}${KIND.danger2} w-full">${ic('logout', 'text-lg')}Keluar</button></div>`);
+    <button data-a="app.logout" class="${BTN}${KIND.secondary} w-full">${ic('logout', 'text-lg')}Keluar</button></div>`);
 };
 H['akun.foto'] = async el => {
   const f = el.files[0]; el.value = ''; if (!f) return;
@@ -257,8 +262,24 @@ window.addEventListener('hashchange', () => App.go());
 window.addEventListener('offline', () => UI.toast('Anda offline — menampilkan data tersimpan.', 'warning'));
 window.addEventListener('online', () => { UI.toast('Kembali online.', 'success'); if (S.token) App.refresh(); });
 
-/* PWA: service worker + tombol pasang */
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => { }));
+/* PWA: service worker + notifikasi pembaruan (hanya ditampilkan di halaman login) */
+let _updWaiting = null;
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      const tandai = w => { if (w && navigator.serviceWorker.controller) { _updWaiting = w; if (!S.token || !S.user) App.updBanner(); } };
+      if (reg.waiting) tandai(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const w = reg.installing; if (!w) return;
+        w.addEventListener('statechange', () => { if (w.state === 'installed') tandai(reg.waiting || w); });
+      });
+      setInterval(() => reg.update().catch(() => { }), 60 * 60 * 1000);
+    }).catch(() => { });
+  });
+  let _reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!_reloaded) { _reloaded = true; location.reload(); } });
+}
+H['pwa.perbarui'] = () => { if (_updWaiting) _updWaiting.postMessage({ type: 'SKIP_WAITING' }); else location.reload(); };
 let _inst; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); _inst = e; setTimeout(() => { if (_inst && S.token && !$('#inst')) $('#toasts').insertAdjacentHTML('beforeend', `<div id="inst" class="pointer-events-auto bg-primary-container text-on-primary rounded-lg shadow-lg px-4 py-3 flex items-center gap-3 up">${ic('install_mobile', 'text-2xl')}<span class="flex-1 font-body-md text-body-md">Pasang SIM-PKL di layar utama</span><button data-a="pwa.pasang" class="px-3 py-1.5 rounded-md bg-secondary-container text-on-secondary-container font-label-md text-label-md">Pasang</button></div>`); }, 4000); });
 H['pwa.pasang'] = async () => { if (!_inst) return; _inst.prompt(); await _inst.userChoice; _inst = null; $('#inst') && $('#inst').remove(); };
 
@@ -277,7 +298,8 @@ function splash() {
 }
 document.addEventListener('DOMContentLoaded', () => {
   applyBrand(brand());
-  splash();
   API.raw('auth.config', {}).then(c => applyBrand(c)).catch(() => { });
-  if (S.token && S.user) App.boot(); else App.go();
+  if (S.token && S.user) { App.boot(); return; }   // refresh di dalam aplikasi: langsung tanpa splash
+  if (App.parse().name !== 'verifikasi') splash(); // splash hanya sebelum halaman login
+  App.go();
 });

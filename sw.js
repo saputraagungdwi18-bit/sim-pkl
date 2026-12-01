@@ -1,9 +1,10 @@
 /* Service Worker SIM-PKL — shell instan + offline.  Naikkan nomor VERSI setiap kali Anda deploy ulang frontend. */
-const VERSI = 'simpkl-v1.7.0';
+const VERSI = 'simpkl-v1.8.1';
 const SHELL = ['./', './index.html', './css/style.css', './js/vendor/tailwind.js', './fonts/Inter.woff2', './fonts/MaterialSymbolsOutlined.woff2', './js/config.js', './js/tw-config.js', './js/ui.js', './js/api.js', './js/pages-mhs.js', './js/pages-pembimbing.js', './js/pages-admin.js', './js/app.js', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSI).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => { })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSI).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => { })))));
 });
+self.addEventListener('message', e => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSI).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
