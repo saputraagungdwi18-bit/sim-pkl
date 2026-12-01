@@ -187,11 +187,13 @@ const App = {
             <button type="submit" class="${BTN}${KIND.primary} min-h-[48px] font-title-md text-title-md w-full rounded-xl">Masuk <span class="material-symbols-outlined text-lg">arrow_forward</span></button>
           </form>
           <p class="text-center font-caption-sm text-caption-sm text-on-surface-variant">Lupa kata sandi? Hubungi Koordinator PKL.</p>
+          <div id="pasangbox" class="flex flex-col items-center"></div>
         </div>
         <p class="text-center font-caption-sm text-caption-sm text-white/70 mt-6">SIM-PKL v1.6</p>
       </div></main>`;
     API.raw('auth.config', {}).then(c => { applyBrand(c); if (c && c.googleClientId && $('#gwrap')) App.google(c.googleClientId); }).catch(() => { });
     App.updBanner();
+    App.pasangUI();
   }
 };
 H['pw.toggle'] = el => { const i = $('#pw'), s = el.firstElementChild; i.type = i.type === 'password' ? 'text' : 'password'; s.textContent = i.type === 'password' ? 'visibility' : 'visibility_off'; };
@@ -219,7 +221,9 @@ H['akun.open'] = () => {
       ${field('Ulangi kata sandi baru', inp('ulang', { type: 'password', req: true, extra: 'autocomplete="new-password"' }), { req: true })}
       <div id="akun-err" class="hidden text-error font-body-md text-body-md"></div>
       ${btn('Simpan Kata Sandi', { type: 'submit', icon: 'save' })}<p class="font-caption text-caption text-on-surface-variant flex gap-1">${ic('info', 'text-base')}Setelah diganti, perangkat lain yang sedang masuk akan keluar otomatis.</p></form>
+    <div id="pasangbox" class="flex flex-col gap-2"></div>
     <button data-a="app.logout" class="${BTN}${KIND.secondary} w-full">${ic('logout', 'text-lg')}Keluar</button></div>`);
+  App.pasangUI();
 };
 H['akun.foto'] = async el => {
   const f = el.files[0]; el.value = ''; if (!f) return;
@@ -259,6 +263,11 @@ document.addEventListener('click', e => { if (!e.target.closest('#np') && !e.tar
 ['pointerdown', 'keydown', 'scroll'].forEach(ev => window.addEventListener(ev, () => { App.lastAct = Date.now(); }, { passive: true }));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.token) { clearTimeout(App.poll); App.tick(); } });
 window.addEventListener('hashchange', () => App.go());
+/* Tampilan tetap sesuai ukuran perangkat: nonaktifkan zoom (cubit, Ctrl+scroll, Ctrl+/−/0) */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+document.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0', 'Add', 'Subtract'].includes(e.key)) e.preventDefault(); });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 window.addEventListener('offline', () => UI.toast('Anda offline — menampilkan data tersimpan.', 'warning'));
 window.addEventListener('online', () => { UI.toast('Kembali online.', 'success'); if (S.token) App.refresh(); });
 
@@ -280,8 +289,22 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!_reloaded) { _reloaded = true; location.reload(); } });
 }
 H['pwa.perbarui'] = () => { if (_updWaiting) _updWaiting.postMessage({ type: 'SKIP_WAITING' }); else location.reload(); };
-let _inst; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); _inst = e; setTimeout(() => { if (_inst && S.token && !$('#inst')) $('#toasts').insertAdjacentHTML('beforeend', `<div id="inst" class="pointer-events-auto bg-primary-container text-on-primary rounded-lg shadow-lg px-4 py-3 flex items-center gap-3 up">${ic('install_mobile', 'text-2xl')}<span class="flex-1 font-body-md text-body-md">Pasang SIM-PKL di layar utama</span><button data-a="pwa.pasang" class="px-3 py-1.5 rounded-md bg-secondary-container text-on-secondary-container font-label-md text-label-md">Pasang</button></div>`); }, 4000); });
-H['pwa.pasang'] = async () => { if (!_inst) return; _inst.prompt(); await _inst.userChoice; _inst = null; $('#inst') && $('#inst').remove(); };
+let _inst;
+const sudahTerpasang = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+/** Tombol / petunjuk pasang: tampil di halaman login dan di menu Akun Saya (desktop & ponsel). */
+App.pasangUI = () => {
+  const el = $('#pasangbox'); if (!el) return;
+  if (sudahTerpasang()) { el.innerHTML = ''; return; }
+  if (_inst) { el.innerHTML = btn('Pasang SIM-PKL ke perangkat', { a: 'pwa.pasang', icon: 'install_mobile', kind: 'primary', cls: 'w-full' }); return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const teks = ios
+    ? 'Di iPhone/iPad: buka halaman ini di Safari, ketuk ikon Bagikan, lalu pilih "Tambah ke Layar Utama".'
+    : 'Di Chrome atau Edge: klik ikon pasang (⊕) di kolom alamat, atau menu ⋮ lalu "Instal SIM-PKL". Jika ikon tidak ada, pastikan aplikasi dibuka lewat https (bukan file dari komputer).';
+  el.innerHTML = `<p class="font-caption text-caption text-on-surface-variant flex gap-1 text-left">${ic('install_mobile', 'text-base shrink-0')}<span>${teks}</span></p>`;
+};
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); _inst = e; App.pasangUI(); });
+window.addEventListener('appinstalled', () => { _inst = null; App.pasangUI(); });
+H['pwa.pasang'] = async () => { if (!_inst) return; _inst.prompt(); await _inst.userChoice; _inst = null; App.pasangUI(); };
 
 /** Splash screen: tampil tepat 5 detik setiap aplikasi dibuka; logo & nama mengikuti pengaturan admin. */
 function splash() {
