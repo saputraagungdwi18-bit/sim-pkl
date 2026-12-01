@@ -1,0 +1,44 @@
+html{-webkit-text-size-adjust:100%}
+body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;font-family:'Inter',system-ui,sans-serif}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#c4c6cf;border-radius:8px}
+.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px)}.pt-safe{padding-top:env(safe-area-inset-top,0px)}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.fill-1{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+/* skeleton shimmer */
+.skel{background:linear-gradient(90deg,#e8e5ff 25%,#f5f2ff 37%,#e8e5ff 63%);background-size:400% 100%;animation:shim 1.2s ease infinite}
+@keyframes shim{0%{background-position:100% 50%}100%{background-position:0 50%}}
+/* animasi ringan (hemat GPU) */
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.up{animation:up .18s ease-out both}
+@keyframes slide{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+.slide{animation:slide .18s ease-out both}
+.spin{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+input[type=number]::-webkit-inner-spin-button{opacity:1}
+.sig{touch-action:none;cursor:crosshair}
+tr.row-new{animation:up .25s ease-out}
+@media print{
+  aside,header,#bnav,#toasts,#modal-root,.no-print{display:none!important}
+  .lg\:pl-\[220px\]{padding-left:0!important}main{padding:0!important;max-width:none!important}
+  body{background:#fff!important}.print-card{box-shadow:none!important;border:1px solid #c4c6cf}
+}
+
+/* ===== Splash screen (5 detik) ===== */
+#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;overflow:hidden;transition:opacity .45s ease}
+#splash.sp-out{opacity:0}
+.sp-ring{position:absolute;width:340px;height:340px;border-radius:50%;border:2px solid rgba(255,255,255,.18);animation:spPulse 2.4s ease-in-out infinite}
+.sp-ring.r2{width:520px;height:520px;animation-delay:.6s}
+.sp-logo{width:120px;height:120px;border-radius:28px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:spIn .9s cubic-bezier(.2,.8,.2,1) both}
+.sp-logo img{width:88px;height:88px;object-fit:contain}
+.sp-title{margin-top:26px;font:700 26px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em;animation:spUp .7s .5s both;text-align:center;padding:0 24px}
+.sp-sub{margin-top:6px;font:500 13px/1.4 Inter,system-ui,sans-serif;opacity:.8;letter-spacing:.06em;text-transform:uppercase;animation:spUp .7s .8s both}
+.sp-bar{width:200px;height:4px;margin-top:36px;background:rgba(255,255,255,.22);border-radius:99px;overflow:hidden;animation:spUp .6s 1s both}
+.sp-bar span{display:block;height:100%;width:0;background:#feae2c;border-radius:99px;animation:spBar 5s linear forwards}
+@keyframes spIn{from{transform:scale(.4) rotate(-10deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes spUp{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes spBar{to{width:100%}}
+@keyframes spPulse{0%,100%{transform:scale(.92);opacity:.35}50%{transform:scale(1.04);opacity:.9}}
+/* ===== Pratinjau DOCX (hanya baca) ===== */
+.docx-prev{background:#fff;color:#1a1a2e;font-family:Georgia,'Times New Roman',serif;line-height:1.6;padding:40px 48px;box-shadow:0 2px 12px rgba(0,0,0,.08);border-radius:6px}
+.docx-prev h1,.docx-prev h2,.docx-prev h3{font-family:Inter,system-ui,sans-serif;color:#1e3a5f;margin:1.2em 0 .5em}
+.docx-prev table{border-collapse:collapse;width:100%;margin:1em 0}.docx-prev td,.docx-prev th{border:1px solid #c4c6cf;padding:6px 8px}
+.docx-prev img{max-width:100%}
