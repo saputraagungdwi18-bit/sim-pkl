@@ -1,6 +1,6 @@
 /* Service Worker SIM-PKL — shell instan + offline.  Naikkan nomor VERSI setiap kali Anda deploy ulang frontend. */
-const VERSI = 'simpkl-v1.5.0';
-const SHELL = ['./', './index.html', './css/style.css', './js/config.js', './js/tw-config.js', './js/ui.js', './js/api.js', './js/pages-mhs.js', './js/pages-pembimbing.js', './js/pages-admin.js', './js/app.js', './manifest.json', './icon-192.png', './icon-512.png'];
+const VERSI = 'simpkl-v1.7.0';
+const SHELL = ['./', './index.html', './css/style.css', './js/vendor/tailwind.js', './fonts/Inter.woff2', './fonts/MaterialSymbolsOutlined.woff2', './js/config.js', './js/tw-config.js', './js/ui.js', './js/api.js', './js/pages-mhs.js', './js/pages-pembimbing.js', './js/pages-admin.js', './js/app.js', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSI).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => { })))).then(() => self.skipWaiting()));
 });
@@ -16,7 +16,7 @@ self.addEventListener('fetch', e => {
     const net = fetch(r).then(res => { if (res && (res.ok || res.type === 'opaque')) c.put(r, res.clone()); return res; }).catch(() => hit);
     return hit || net;
   }));
-  if (u.origin === location.origin || /(cdn\.tailwindcss\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(u.hostname)) {
+  if (u.origin === location.origin) {
     if (r.mode === 'navigate') { e.respondWith(fetch(r).catch(() => caches.match('./index.html'))); return; }
     e.respondWith(swr());
   }
