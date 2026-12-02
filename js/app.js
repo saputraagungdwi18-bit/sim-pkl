@@ -74,7 +74,7 @@ const App = {
     const link = ([n, l, i]) => `<a href="#/${n}" data-nav="${n}" class="nav-i flex items-center gap-space-sm px-space-md py-space-sm text-primary-fixed-dim hover:text-on-primary hover:bg-surface-container-lowest/5 transition-colors border-l-[3px] border-transparent font-body-md text-body-md">${ic(i, 'text-xl')}<span class="flex-1">${l}</span><span data-badge="${n}" class="hidden min-w-[20px] h-5 px-1.5 rounded-full bg-secondary-container text-on-secondary-container font-caption-sm text-caption-sm items-center justify-center"></span></a>`;
     $('#app').innerHTML = `
     <style>.active-nav{background:rgba(255,255,255,.1)!important;color:#fff!important;border-left-color:#feae2c!important;font-weight:600}</style>
-    <aside id="side" class="fixed left-0 top-0 h-full w-[220px] bg-primary-container z-50 flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl lg:shadow-none">
+    <aside id="side" class="sim-dash fixed left-0 top-0 h-full w-[220px] bg-primary-container z-50 flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl lg:shadow-none">
       <div class="flex flex-col overflow-y-auto">
         <div class="h-16 px-space-md flex items-center gap-space-sm bg-primary shrink-0">${logoHtml('h-9 w-9 rounded-lg bg-white p-0.5')}<div class="flex flex-col"><span class="font-title-md text-title-md text-on-primary leading-tight">SIM-PKL</span><span data-brand-name class="font-caption-sm text-caption-sm text-primary-fixed-dim tracking-wider uppercase truncate max-w-[130px]">${esc(S.cfg.nama_institusi || 'SMK')}</span></div></div>
         <nav class="flex flex-col py-space-sm space-y-space-xs"><div class="px-space-md pt-space-xs pb-space-xs font-caption-sm text-caption-sm uppercase text-primary-fixed-dim/70 tracking-wider">${N.grup}</div>${N.items.map(link).join('')}</nav>
@@ -82,7 +82,7 @@ const App = {
       <div class="border-t border-white/10"><div class="px-space-md pb-3 flex items-center gap-2 font-caption-sm text-caption-sm text-primary-fixed-dim/70">${ic('school', 'text-base')}SIM-PKL v1.2</div></div>
     </aside>
     <div id="ov" data-a="app.menu" class="hidden fixed inset-0 bg-black/40 z-40 lg:hidden"></div>
-    <div class="lg:pl-[220px] min-h-screen flex flex-col">
+    <div id="shell" class="sim-dash lg:pl-[220px] min-h-screen flex flex-col">
       <header class="sticky top-0 z-30 h-16 bg-surface-container-lowest/95 backdrop-blur border-b border-outline-variant/40 px-gutter-mobile lg:px-margin flex items-center justify-between pt-safe">
         <div class="flex items-center gap-2 min-w-0"><button data-a="app.menu" class="lg:hidden w-10 h-10 -ml-2 rounded-full hover:bg-surface-container flex items-center justify-center" aria-label="Menu">${ic('menu')}</button>
           <div class="hidden sm:flex items-center gap-1.5 font-body-md text-body-md text-on-surface-variant"><span>Sistem PKL</span><span class="text-outline-variant">/</span><span class="text-on-surface font-semibold" id="ttl"></span></div><span class="sm:hidden font-title-md text-title-md text-primary truncate" id="ttl2">SIM-PKL</span></div>
@@ -95,7 +95,7 @@ const App = {
       </header>
       <main id="view" class="flex-1 px-gutter-mobile lg:px-margin py-space-lg pb-28 lg:pb-space-xl max-w-[1440px] w-full mx-auto"></main>
     </div>
-    <nav id="bnav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface-container-lowest border-t border-outline-variant/40 flex pb-safe shadow-[0_-2px_8px_rgba(0,0,0,.05)]">${bn.map(([n, l, i]) => `<a href="#/${n}" data-nav="${n}" class="bn flex-1 flex flex-col items-center gap-0.5 py-2 text-on-surface-variant font-caption-sm text-caption-sm">${ic(i, 'text-2xl')}<span class="truncate max-w-[72px]">${l.replace(/^Dashboard.*/, 'Beranda').replace('Validasi Logbook', 'Logbook').replace('Bimbingan Laporan', 'Bimbingan').replace('Transkrip Nilai', 'Nilai').replace('Plotting Pembimbing', 'Plotting')}</span></a>`).join('')}</nav>`;
+    <nav id="bnav" class="sim-dash lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface-container-lowest border-t border-outline-variant/40 flex pb-safe shadow-[0_-2px_8px_rgba(0,0,0,.05)]">${bn.map(([n, l, i]) => `<a href="#/${n}" data-nav="${n}" class="bn flex-1 flex flex-col items-center gap-0.5 py-2 text-on-surface-variant font-caption-sm text-caption-sm">${ic(i, 'text-2xl')}<span class="truncate max-w-[72px]">${l.replace(/^Dashboard.*/, 'Beranda').replace('Validasi Logbook', 'Logbook').replace('Bimbingan Laporan', 'Bimbingan').replace('Transkrip Nilai', 'Nilai').replace('Plotting Pembimbing', 'Plotting')}</span></a>`).join('')}</nav>`;
     $('#app').insertAdjacentHTML('beforeend', '<style>.bn.active-nav{background:none!important;color:#1e3a5f!important;border-left-color:transparent!important}.bn.active-nav span.material-symbols-outlined{font-variation-settings:"FILL" 1}</style>');
     $$('[data-nav]').forEach(a => { a.addEventListener('pointerenter', () => App.prefetch(a.dataset.nav)); a.addEventListener('touchstart', () => App.prefetch(a.dataset.nav), { passive: true }); });
     App.badges();
@@ -114,7 +114,9 @@ const App = {
   notifUI() {
     const n = S.notif, b = $('#nb'); if (!b) return;
     b.classList.toggle('hidden', !n.unread); b.classList.toggle('inline-flex', !!n.unread); b.textContent = n.unread > 9 ? '9+' : n.unread;
-    $('#np').innerHTML = `<div class="flex items-center justify-between px-4 py-3 border-b border-outline-variant/40"><span class="font-title-md text-title-md text-primary">Notifikasi</span>${n.unread ? `<button data-a="notif.all" class="font-caption text-caption text-secondary font-semibold hover:underline">Tandai semua dibaca</button>` : ''}</div><div class="max-h-[60vh] overflow-y-auto">${n.items.length ? n.items.map(i => `<a href="${esc(i.link || '#/dashboard')}" data-a="notif.open" data-id="${i.id}" class="flex gap-3 px-4 py-3 hover:bg-surface-container ${i.dibaca ? '' : 'bg-primary-fixed/30'}"><span class="mt-1.5 w-2 h-2 rounded-full shrink-0 ${i.dibaca ? 'bg-transparent' : 'bg-secondary-container'}"></span><span class="min-w-0"><span class="block font-body-md text-body-md">${esc(i.pesan)}</span><span class="block font-caption text-caption text-on-surface-variant">${fWkt(i.created_at)}</span></span></a>`).join('') : empty('notifications_off', 'Belum ada notifikasi.')}</div>`;
+    const adm = !!S.user;
+    $('#np').innerHTML = `<div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-outline-variant/40"><span class="font-title-md text-title-md text-primary">Notifikasi</span><span class="flex items-center gap-3">${n.unread ? `<button data-a="notif.all" class="font-caption text-caption text-secondary font-semibold hover:underline">Tandai semua dibaca</button>` : ''}${adm && n.items.length ? `<button data-a="notif.hapus-semua" class="font-caption text-caption text-error font-semibold hover:underline">Hapus semua</button>` : ''}</span></div><div class="max-h-[60vh] overflow-y-auto">${n.items.length ? n.items.map(i => `<a href="${esc(i.link || '#/dashboard')}" data-a="notif.open" data-id="${i.id}" class="flex gap-3 px-4 py-3 hover:bg-surface-container ${i.dibaca ? '' : 'bg-primary-fixed/30'}"><span class="mt-1.5 w-2 h-2 rounded-full shrink-0 ${i.dibaca ? 'bg-transparent' : 'bg-secondary-container'}"></span><span class="min-w-0"><span class="block font-body-md text-body-md">${esc(i.pesan)}</span><span class="block font-caption text-caption text-on-surface-variant">${fWkt(i.created_at)}</span></span></a>`).join('') : empty('notifications_off', 'Belum ada notifikasi.')}</div>`;
+    if (adm) $$('#np a[data-id]').forEach(a => { const w = document.createElement('div'); w.className = 'flex items-stretch border-b border-outline-variant/20 last:border-0'; a.parentNode.insertBefore(w, a); a.classList.add('flex-1', 'min-w-0'); w.appendChild(a); w.insertAdjacentHTML('beforeend', `<button data-a="notif.hapus" data-id="${a.dataset.id}" class="px-3 shrink-0 text-outline hover:text-error transition" aria-label="Hapus notifikasi" title="Hapus">${ic('delete', 'text-xl')}</button>`); });
   },
   /** Polling adaptif: berhenti saat tab tersembunyi, melambat saat pengguna diam. */
   tick() {
@@ -258,6 +260,8 @@ H['app.menu'] = () => { $('#side').classList.toggle('translate-x-0'); $('#ov').c
 H['app.refresh'] = () => { API.invalidate(); App.refresh(); };
 H['notif.toggle'] = () => { App.notifUI(); $('#np').classList.toggle('hidden'); };
 H['notif.open'] = el => { $('#np').classList.add('hidden'); const it = S.notif.items.find(i => i.id === el.dataset.id); if (it && !it.dibaca) { it.dibaca = true; S.notif.unread = Math.max(0, S.notif.unread - 1); App.notifUI(); API.write('notif.baca', { ids: [it.id] }).catch(() => { }); } };
+H['notif.hapus'] = el => { const id = el.dataset.id, it = S.notif.items.find(i => i.id === id); S.notif.items = S.notif.items.filter(i => i.id !== id); if (it && !it.dibaca) S.notif.unread = Math.max(0, S.notif.unread - 1); App.notifUI(); API.write('notif.hapus', { ids: [id] }).catch(() => { }); };
+H['notif.hapus-semua'] = async () => { if (!await UI.confirm('Hapus semua notifikasi Anda? Tindakan ini tidak dapat dibatalkan.', { ok: 'Ya, hapus', danger: true })) return; S.notif.items = []; S.notif.unread = 0; App.notifUI(); API.write('notif.hapus', { semua: true }).catch(() => { }); };
 H['notif.all'] = () => { S.notif.items.forEach(i => { i.dibaca = true; }); S.notif.unread = 0; App.notifUI(); API.write('notif.baca', { semua: true }).catch(() => { }); };
 document.addEventListener('click', e => { if (!e.target.closest('#np') && !e.target.closest('[data-a="notif.toggle"]')) { const p = $('#np'); if (p) p.classList.add('hidden'); } });
 ['pointerdown', 'keydown', 'scroll'].forEach(ev => window.addEventListener(ev, () => { App.lastAct = Date.now(); }, { passive: true }));
@@ -306,7 +310,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); _inst 
 window.addEventListener('appinstalled', () => { _inst = null; App.pasangUI(); });
 H['pwa.pasang'] = async () => { if (!_inst) return; _inst.prompt(); await _inst.userChoice; _inst = null; App.pasangUI(); };
 
-/** Splash screen: tampil tepat 5 detik setiap aplikasi dibuka; logo & nama mengikuti pengaturan admin. */
+/** Splash screen: tampil 5 detik setiap aplikasi dibuka; logo & nama mengikuti pengaturan admin. */
 function splash() {
   const b = brand(), el = document.createElement('div');
   el.id = 'splash';

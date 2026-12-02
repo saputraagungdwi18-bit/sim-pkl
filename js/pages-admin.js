@@ -153,6 +153,7 @@ Pages.bobot = {
       <div class="grid md:grid-cols-2 gap-gutter items-start">
         <div class="flex flex-col gap-4">
           ${field('Warna utama (sidebar & tombol)', `<div class="flex items-center gap-3"><input type="color" id="tm-color" value="${esc(warna)}" data-in="tm.color" class="w-14 h-11 rounded-lg border border-outline-variant cursor-pointer bg-white p-1"><span id="tm-hex" class="font-label-md text-label-md">${esc(warna)}</span></div>`, { hint: 'Pilih yang gelap agar teks putih terbaca' })}
+          <div class="flex flex-col gap-2">${btn('Kembalikan Warna Default', { a: 'tm.reset', kind: 'secondary', icon: 'restart_alt', cls: 'self-start' })}</div>
           <div class="flex flex-col gap-2"><span class="font-label-md text-label-md">Logo institusi</span><div class="flex flex-wrap gap-2"><label class="${BTN}${KIND.secondary} cursor-pointer">${ic('upload', 'text-lg')}<span>Unggah logo</span><input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" data-ch="tm.logo"></label>${btn('Hapus logo', { a: 'tm.logohapus', kind: 'danger2', icon: 'delete' })}</div><p id="tm-info" class="font-caption text-caption text-on-surface-variant">Logo diperkecil otomatis. Gunakan gambar sederhana dengan latar transparan (PNG).</p></div>
         </div>
         <div class="flex flex-col gap-4">
@@ -232,6 +233,18 @@ H['tm.logo'] = async el => {
   $('#tm-info').textContent = `Logo siap disimpan (±${Math.round(url.length * .75 / 1024)} KB). Klik Simpan Tampilan.`;
 };
 H['tm.logohapus'] = () => { UIS.tmLogo = ''; $('#tm-prev').src = './icon-192.png'; $('#tm-info').textContent = 'Logo akan dihapus saat disimpan.'; };
+H['tm.reset'] = async el => {
+  if (!await UI.confirm('Kembalikan warna utama ke default (biru navy)? Warna ini berlaku untuk semua pengguna.', { ok: 'Ya, kembalikan' })) return;
+  UI.busy(el, async () => {
+    const logo = UIS.tmLogo !== undefined ? UIS.tmLogo : (UIS.tmCur || '');
+    await API.write('tampilan.save', { warna: '', logo });
+    applyBrand({ warna_utama: '', logo_data: logo });
+    const d = '#1e3a5f';
+    $('#tm-color').value = d; $('#tm-hex').textContent = d; $('#tm-box').style.background = d;
+    UIS.tmLogo = undefined; UIS.tmCur = logo;
+    UI.toast('Warna dikembalikan ke default.', 'success'); App.refresh();
+  }, 'Mengembalikan…');
+};
 H['tm.save'] = el => UI.busy(el, async () => {
   const warna = $('#tm-color').value, logo = UIS.tmLogo !== undefined ? UIS.tmLogo : (UIS.tmCur || '');
   await API.write('tampilan.save', { warna, logo });
