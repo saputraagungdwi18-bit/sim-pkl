@@ -176,7 +176,7 @@ Pages.bobot = {
         <div class="flex flex-col gap-4">
           <span class="font-caption-sm text-caption-sm uppercase tracking-wider text-on-surface-variant">Pratinjau sidebar</span>
           <div id="tm-box" class="rounded-xl p-4 flex items-center gap-3 shadow-md" style="background:${esc(warna)}"><img id="tm-prev" src="${esc(logo || './icon-192.png')}" alt="" class="w-12 h-12 rounded-lg bg-white p-1 object-contain"><span class="text-white font-title-md">SIM-PKL</span></div>
-          <div>${btn('Simpan Tampilan', { a: 'tm.save', icon: 'save' })}</div>
+          <div class="flex flex-wrap gap-2">${btn('Simpan Tampilan', { a: 'tm.save', icon: 'save' })}${btn('Unduh manifest.json', { a: 'tm.manifest', kind: 'secondary', icon: 'download' })}</div>
         </div>
       </div>`, 'mb-gutter up')}
     <form data-form="bb.save" class="flex flex-col gap-gutter">
@@ -261,6 +261,18 @@ H['tm.reset'] = async el => {
     UIS.tmLogo = undefined; UIS.tmCur = logo;
     UI.toast('Warna dikembalikan ke default.', 'success'); App.refresh();
   }, 'Mengembalikan…');
+};
+H['tm.manifest'] = async () => {
+  try {
+    const c = brand().warna || '#1e3a5f';
+    if (!/^#[0-9a-fA-F]{6}$/.test(c)) throw new Error('Warna belum valid.');
+    const m = await (await fetch('./manifest.json', { cache: 'no-cache' })).json();
+    m.theme_color = c; m.background_color = c;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(m, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'manifest.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    UI.toast('manifest.json diunduh. Ganti berkas ini di GitHub, lalu pasang ulang aplikasi di Android.', 'success');
+  } catch (e) { UI.toast(e.message || 'Gagal membuat manifest.', 'error'); }
 };
 H['tm.save'] = el => UI.busy(el, async () => {
   const warna = $('#tm-color').value, logo = UIS.tmLogo !== undefined ? UIS.tmLogo : (UIS.tmCur || '');
