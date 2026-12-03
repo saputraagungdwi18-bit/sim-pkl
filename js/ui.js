@@ -136,3 +136,14 @@ async function bukaBerkas(id, { unduhSaja = false } = {}) {
     const a = document.createElement('a'); a.href = b.url; a.download = b.nama; a.click();
   } catch (e) { if (w) w.close(); UI.toast(e.message, 'error'); }
 }
+
+/* ---------- Komponen dashboard (Admin & Guru Pembimbing) ---------- */
+const dashKpi = (label, val, icon, sub = '', tone = '') =>
+  `<div class="bg-surface-container-lowest rounded-xl p-5 flex flex-col gap-3 up"><div class="flex items-center justify-between gap-2"><span class="w-11 h-11 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">${ic(icon, 'text-2xl')}</span><span class="font-caption-sm text-caption-sm uppercase tracking-wider text-on-surface-variant text-right">${label}</span></div><div class="font-headline-lg text-headline-lg text-primary leading-none">${val}</div><div class="font-caption text-caption ${tone || 'text-on-surface-variant'}">${sub}</div></div>`;
+const tglChip = () =>
+  `<span class="inline-flex items-center gap-2 bg-surface-container-lowest rounded-lg px-3 min-h-[40px] font-label-md text-label-md shadow-sm">${ic('calendar_today', 'text-lg text-primary')}${new Date().toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>`;
+
+
+/* ---------- Kartu KPI bergradien warna merek (gaya Purple) ---------- */
+const kpiG = (label, val, icon, sub = '') =>
+  `<div class="kpi-g rounded-xl p-5 flex flex-col gap-3 up"><div class="flex items-center justify-between gap-2 relative z-10"><span class="font-label-md text-label-md text-white/90">${label}</span><span class="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center shrink-0">${ic(icon, 'text-xl')}</span></div><div class="font-headline-lg text-headline-lg text-white leading-none mt-2 relative z-10">${val}</div><div class="font-caption text-caption text-white/85 relative z-10">${sub}</div></div>`;

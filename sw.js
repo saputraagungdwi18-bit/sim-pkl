@@ -1,5 +1,5 @@
 /* Service Worker SIM-PKL — shell instan + offline.  Naikkan nomor VERSI setiap kali Anda deploy ulang frontend. */
-const VERSI = 'simpkl-v1.13.0';
+const VERSI = 'simpkl-v1.18.0';
 const SHELL = ['./', './index.html', './css/style.css', './css/dashboard.css', './js/vendor/tailwind.js', './fonts/MaterialSymbolsOutlined.woff2', './js/config.js', './js/tw-config.js', './js/ui.js', './js/api.js', './js/pages-mhs.js', './js/pages-pembimbing.js', './js/pages-admin.js', './js/app.js', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSI).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => { })))));

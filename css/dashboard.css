@@ -54,12 +54,13 @@
 .sim-dash button.hover\:bg-surface-container,.sim-dash a.hover\:bg-surface-container{border-radius:12px}
 
 /* ----- Sidebar ----- */
-#side{background:var(--c-primary-container,#1e3a5f)}
-#side > div:first-child > div:first-child{background:transparent;border-bottom:1px solid rgba(255,255,255,.08)}
+#side{background:#fff}
+#side > div:first-child > div:first-child{background:transparent;border-bottom:1px solid var(--dash-line)}
 #side nav a{margin:2px 10px;border-radius:12px;font-size:14px;letter-spacing:.005em}
-#side nav a.active-nav{background:rgba(255,255,255,.12)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+#side nav a.active-nav{background:color-mix(in srgb,var(--c-primary-container,#1e3a5f) 12%,#fff)!important;color:var(--c-primary-container,#1e3a5f)!important;box-shadow:none}
+#side nav a.active-nav .material-symbols-outlined{color:var(--c-primary-container,#1e3a5f)}
 #side nav > div{font-size:10.5px;letter-spacing:.12em;padding-left:20px;opacity:.85}
-#side > div:last-child{border-top:1px solid rgba(255,255,255,.08)}
+#side > div:last-child{border-top:1px solid var(--dash-line)}
 
 /* ----- Navigasi bawah (mobile) ----- */
 #bnav{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--dash-line);box-shadow:0 -6px 24px rgba(15,23,42,.06)}
@@ -72,3 +73,12 @@
 @media (min-width:1024px){
   #shell > main{padding-top:2rem;max-width:none}
 }
+
+/* ----- Kartu KPI bergradien warna merek ----- */
+.kpi-g{position:relative;overflow:hidden;color:#fff;border:none;
+  background:linear-gradient(135deg,var(--c-primary-container,#1e3a5f) 0%,color-mix(in srgb,var(--c-primary-container,#1e3a5f) 62%,#ffffff) 100%);
+  box-shadow:0 12px 24px -10px color-mix(in srgb,var(--c-primary-container,#1e3a5f) 60%,transparent)}
+.kpi-g::before,.kpi-g::after{content:"";position:absolute;border-radius:9999px;background:rgba(255,255,255,.14);pointer-events:none}
+.kpi-g::before{width:150px;height:150px;right:-45px;top:-65px}
+.kpi-g::after{width:150px;height:150px;right:-40px;bottom:-95px}
+
