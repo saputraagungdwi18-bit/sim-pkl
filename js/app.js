@@ -79,7 +79,7 @@ const App = {
         <div class="h-16 px-space-md flex items-center gap-space-sm bg-white shrink-0">${logoHtml('h-9 w-9 rounded-lg bg-white p-0.5')}<div class="flex flex-col"><span class="font-title-md text-title-md text-primary leading-tight">SIM-PKL</span><span data-brand-name class="font-caption-sm text-caption-sm text-on-surface-variant tracking-wider uppercase truncate max-w-[130px]">${esc(S.cfg.nama_institusi || 'SMK')}</span></div></div>
         <nav class="flex flex-col py-space-sm space-y-space-xs"><div class="px-space-md pt-space-xs pb-space-xs font-caption-sm text-caption-sm uppercase text-outline tracking-wider">${N.grup}</div>${N.items.map(link).join('')}</nav>
       </div>
-      <div class="border-t border-outline-variant/40"><div class="px-space-md pb-3 flex items-center gap-2 font-caption-sm text-caption-sm text-outline">${ic('school', 'text-base')}SIM-PKL v1.2</div></div>
+      <div class="border-t border-outline-variant/40"><div class="px-space-md pb-3 flex items-center gap-2 font-caption-sm text-caption-sm text-outline">${ic('school', 'text-base')}SIM-PKL v15</div></div>
     </aside>
     <div id="ov" data-a="app.menu" class="hidden fixed inset-0 bg-black/40 z-40 lg:hidden"></div>
     <div id="shell" class="sim-dash lg:pl-[220px] min-h-screen flex flex-col">
@@ -191,7 +191,7 @@ const App = {
           <p class="text-center font-caption-sm text-caption-sm text-on-surface-variant">Lupa kata sandi? Hubungi Koordinator PKL.</p>
           <div id="pasangbox" class="flex flex-col items-center"></div>
         </div>
-        <p class="text-center font-caption-sm text-caption-sm text-white/70 mt-6">SIM-PKL v1.6</p>
+        <p class="text-center font-caption-sm text-caption-sm text-white/70 mt-6">SIM-PKL v15</p>
       </div></main>`;
     API.raw('auth.config', {}).then(c => { applyBrand(c); if (c && c.googleClientId && $('#gwrap')) App.google(c.googleClientId); }).catch(() => { });
     App.updBanner();
