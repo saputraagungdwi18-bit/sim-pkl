@@ -26,7 +26,6 @@ function applyBrand(b) {
   const c = /^#[0-9a-fA-F]{6}$/.test(nb.warna) ? nb.warna : '#1e3a5f', st = document.documentElement.style;
   st.setProperty('--c-primary-container', c); st.setProperty('--c-primary', shadeHex(c, .27));
   document.title = nb.nama ? 'SIM-PKL — ' + nb.nama : 'SIM-PKL';
-  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', c);
   $$('[data-brand-logo]').forEach(i => { i.src = nb.logo || './icon-192.png'; });
   $$('[data-brand-name]').forEach(i => { i.textContent = nb.nama || 'SIM-PKL'; });
   const fav = document.querySelector('link[rel=icon]'); if (fav && nb.logo) fav.href = nb.logo;
@@ -96,8 +95,8 @@ const App = {
       </header>
       <main id="view" class="flex-1 px-gutter-mobile lg:px-margin py-space-lg pb-28 lg:pb-space-xl max-w-[1440px] w-full mx-auto"></main>
     </div>
-    <nav id="bnav" class="sim-dash lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface-container-lowest border-t border-outline-variant/40 flex pb-safe shadow-[0_-2px_8px_rgba(0,0,0,.05)]">${bn.map(([n, l, i]) => `<a href="#/${n}" data-nav="${n}" class="bn flex-1 flex flex-col items-center gap-0.5 py-2 text-on-surface-variant font-caption-sm text-caption-sm">${ic(i, 'text-2xl')}<span class="truncate max-w-[72px]">${l.replace(/^Dashboard.*/, 'Beranda').replace('Validasi Logbook', 'Logbook').replace('Bimbingan Laporan', 'Bimbingan').replace('Transkrip Nilai', 'Nilai').replace('Plotting Pembimbing', 'Plotting')}</span></a>`).join('')}</nav>`;
-    $('#app').insertAdjacentHTML('beforeend', '<style>.bn.active-nav{background:none!important;color:#1e3a5f!important;border-left-color:transparent!important}.bn.active-nav span.material-symbols-outlined{font-variation-settings:"FILL" 1}</style>');
+    <nav id="bnav" class="sim-dash lg:hidden fixed bottom-0 inset-x-0 z-40 bg-primary-container border-t border-white/10 flex pb-safe shadow-[0_-2px_8px_rgba(0,0,0,.05)]">${bn.map(([n, l, i]) => `<a href="#/${n}" data-nav="${n}" class="bn flex-1 flex flex-col items-center gap-0.5 py-2 text-white/75 font-caption-sm text-caption-sm">${ic(i, 'text-2xl')}<span class="truncate max-w-[72px]">${l.replace(/^Dashboard.*/, 'Beranda').replace('Validasi Logbook', 'Logbook').replace('Bimbingan Laporan', 'Bimbingan').replace('Transkrip Nilai', 'Nilai').replace('Plotting Pembimbing', 'Plotting')}</span></a>`).join('')}</nav>`;
+    $('#app').insertAdjacentHTML('beforeend', '<style>.bn.active-nav{background:rgba(255,255,255,.16)!important;color:#fff!important;border-left-color:transparent!important;border-radius:14px}.bn.active-nav span.material-symbols-outlined{font-variation-settings:"FILL" 1}</style>');
     $$('[data-nav]').forEach(a => { a.addEventListener('pointerenter', () => App.prefetch(a.dataset.nav)); a.addEventListener('touchstart', () => App.prefetch(a.dataset.nav), { passive: true }); });
     App.badges();
   },
