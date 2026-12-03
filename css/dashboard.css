@@ -82,3 +82,8 @@
 .kpi-g::before{width:150px;height:150px;right:-45px;top:-65px}
 .kpi-g::after{width:150px;height:150px;right:-40px;bottom:-95px}
 
+
+/* ----- Panel notifikasi: tidak terpotong di smartphone ----- */
+@media (max-width:1023px){
+  #np{position:fixed!important;left:8px!important;right:8px!important;top:calc(env(safe-area-inset-top,0px) + 72px)!important;width:auto!important;max-width:none!important;white-space:normal}
+}
